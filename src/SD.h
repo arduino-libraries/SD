@@ -27,12 +27,20 @@ namespace SDLib {
 
   class File : public Stream {
     private:
+      // shared by all copies of a File, freed together with the last one
+      struct SharedSdFile : public SdFile {
+        uint8_t refs;
+      };
       char _name[13]; // our name
-      SdFile *_file;  // underlying file pointer
+      SharedSdFile *_file;  // underlying file pointer
+      void release();
 
     public:
       File(SdFile f, const char *name);     // wraps an underlying SdFile
       File(void);      // 'empty' constructor
+      File(const File &other);
+      File &operator=(const File &other);
+      virtual ~File();
       virtual size_t write(uint8_t);
       virtual size_t write(const uint8_t *buf, size_t size);
       virtual int availableForWrite();

@@ -20,9 +20,11 @@
 
 File::File(SdFile f, const char *n) {
   // oh man you are kidding me, new() doesn't exist? Ok we do it by hand!
-  _file = (SdFile *)malloc(sizeof(SdFile));
+  _file = (SharedSdFile *)malloc(sizeof(SharedSdFile));
   if (_file) {
-    memcpy(_file, &f, sizeof(SdFile));
+    // memcpy, not assignment: the memory is raw, and this also copies the vptr
+    memcpy((void *)static_cast<SdFile *>(_file), &f, sizeof(SdFile));
+    _file->refs = 1;
 
     strncpy(_name, n, 12);
     _name[12] = 0;
@@ -41,6 +43,47 @@ File::File(void) {
   _file = 0;
   _name[0] = 0;
   //Serial.print("Created empty file object");
+}
+
+File::File(const File &other) : Stream(other), _file(other._file) {
+  if (_file) {
+    _file->refs++;
+  }
+  memcpy(_name, other._name, sizeof(_name));
+}
+
+File &File::operator=(const File &other) {
+  if (this != &other) {
+    if (other._file) {
+      other._file->refs++;
+    }
+    release();
+    Stream::operator=(other);
+    _file = other._file;
+    memcpy(_name, other._name, sizeof(_name));
+  }
+  return *this;
+}
+
+File::~File() {
+  release();
+}
+
+// drops this File's reference, closing and freeing the SdFile with the last one
+void File::release() {
+  if (_file) {
+    if (--_file->refs == 0) {
+      _file->close();
+      free(_file);
+
+      /* for debugging file open/close leaks
+        nfilecount--;
+        Serial.print("Deleted ");
+        Serial.println(nfilecount, DEC);
+      */
+    }
+    _file = 0;
+  }
 }
 
 // returns a pointer to the file name
@@ -108,7 +151,8 @@ int File::read(void *buf, uint16_t nbyte) {
 }
 
 int File::available() {
-  if (! _file) {
+  // a copy may have been closed through another File
+  if (! _file || ! _file->isOpen()) {
     return 0;
   }
 
@@ -145,17 +189,11 @@ uint32_t File::size() {
   return _file->fileSize();
 }
 
+// closes the file for every copy of this File
 void File::close() {
   if (_file) {
     _file->close();
-    free(_file);
-    _file = 0;
-
-    /* for debugging file open/close leaks
-      nfilecount--;
-      Serial.print("Deleted ");
-      Serial.println(nfilecount, DEC);
-    */
+    release();
   }
 }
 
