@@ -192,7 +192,7 @@
 
   For information about using SD cards as SPI devices see:
 
-  http://www.sdcard.org/developers/tech/sdcard/pls/Simplified_Physical_Layer_Spec.pdf
+  https://www.sdcard.org/downloads/pls/
 
   The ATmega328 datasheet:
 
