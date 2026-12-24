@@ -190,9 +190,10 @@
 
   http://www.microsoft.com/whdc/system/platform/firmware/fatgen.mspx
 
-  For information about using SD cards as SPI devices see:
+  For information about using SD cards as SPI devices see the "Physical Layer
+  Simplified Specification", available for download here:
 
-  http://www.sdcard.org/developers/tech/sdcard/pls/Simplified_Physical_Layer_Spec.pdf
+  https://www.sdcard.org/downloads/pls/
 
   The ATmega328 datasheet:
 
