@@ -190,7 +190,8 @@
 
   http://www.microsoft.com/whdc/system/platform/firmware/fatgen.mspx
 
-  For information about using SD cards as SPI devices see:
+  For information about using SD cards as SPI devices see the "Physical Layer
+  Simplified Specification", available for download here:
 
   https://www.sdcard.org/downloads/pls/
 
